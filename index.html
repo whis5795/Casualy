@@ -418,10 +418,48 @@ function grantP(r){var k=r.charAt(0),v=r.slice(1),u;
  u=T(v);if(own.indexOf(v)>=0){gems+=20;sv('gems',gems);cur();return '💎 Ya tenías a '+u[1]+': +20 gemas'}
  own.push(v);sv('own',own);if(deck.length<5&&deck.indexOf(v)<0){deck.push(v);sv('deck',deck)}try{dk()}catch(e){}return u[2]+' ¡Nueva unidad: '+u[1]+'!'}
 PROMO_SHORT['K7VP']='prince-one-coin';PROMO['prince-one-coin']='ux31';
+PROMO_SHORT['JSCS']='unlock-unit-a';PROMO['unlock-unit-a']='ua';
+PROMO_SHORT['VX53']='unlock-unit-g';PROMO['unlock-unit-g']='ug';
+PROMO_SHORT['ZT3U']='unlock-unit-m';PROMO['unlock-unit-m']='um';
+PROMO_SHORT['PAPW']='unlock-unit-p';PROMO['unlock-unit-p']='up';
+PROMO_SHORT['3DUP']='unlock-unit-t';PROMO['unlock-unit-t']='ut';
+PROMO_SHORT['PLNU']='unlock-unit-n';PROMO['unlock-unit-n']='un';
+PROMO_SHORT['KBSM']='unlock-unit-z';PROMO['unlock-unit-z']='uz';
+PROMO_SHORT['QEQG']='unlock-unit-x1';PROMO['unlock-unit-x1']='ux1';
+PROMO_SHORT['CQJK']='unlock-unit-x2';PROMO['unlock-unit-x2']='ux2';
+PROMO_SHORT['A8ES']='unlock-unit-x3';PROMO['unlock-unit-x3']='ux3';
+PROMO_SHORT['37WB']='unlock-unit-x4';PROMO['unlock-unit-x4']='ux4';
+PROMO_SHORT['39AJ']='unlock-unit-x5';PROMO['unlock-unit-x5']='ux5';
+PROMO_SHORT['2FVZ']='unlock-unit-x6';PROMO['unlock-unit-x6']='ux6';
+PROMO_SHORT['3AUZ']='unlock-unit-x7';PROMO['unlock-unit-x7']='ux7';
+PROMO_SHORT['RSKG']='unlock-unit-x8';PROMO['unlock-unit-x8']='ux8';
+PROMO_SHORT['GU5M']='unlock-unit-x9';PROMO['unlock-unit-x9']='ux9';
+PROMO_SHORT['RR3Z']='unlock-unit-x10';PROMO['unlock-unit-x10']='ux10';
+PROMO_SHORT['XTFP']='unlock-unit-x11';PROMO['unlock-unit-x11']='ux11';
+PROMO_SHORT['GRUA']='unlock-unit-x12';PROMO['unlock-unit-x12']='ux12';
+PROMO_SHORT['PRVJ']='unlock-unit-x13';PROMO['unlock-unit-x13']='ux13';
+PROMO_SHORT['DMHL']='unlock-unit-x14';PROMO['unlock-unit-x14']='ux14';
+PROMO_SHORT['8TGE']='unlock-unit-x15';PROMO['unlock-unit-x15']='ux15';
+PROMO_SHORT['SFPF']='unlock-unit-x16';PROMO['unlock-unit-x16']='ux16';
+PROMO_SHORT['BTXC']='unlock-unit-x17';PROMO['unlock-unit-x17']='ux17';
+PROMO_SHORT['4P26']='unlock-unit-x18';PROMO['unlock-unit-x18']='ux18';
+PROMO_SHORT['FL7F']='unlock-unit-x19';PROMO['unlock-unit-x19']='ux19';
+PROMO_SHORT['RB8K']='unlock-unit-x20';PROMO['unlock-unit-x20']='ux20';
+PROMO_SHORT['6AX3']='unlock-unit-x21';PROMO['unlock-unit-x21']='ux21';
+PROMO_SHORT['MD3V']='unlock-unit-x22';PROMO['unlock-unit-x22']='ux22';
+PROMO_SHORT['RDEB']='unlock-unit-x23';PROMO['unlock-unit-x23']='ux23';
+PROMO_SHORT['8WPE']='unlock-unit-x24';PROMO['unlock-unit-x24']='ux24';
+PROMO_SHORT['PGNC']='unlock-unit-x25';PROMO['unlock-unit-x25']='ux25';
+PROMO_SHORT['W4HN']='unlock-unit-x26';PROMO['unlock-unit-x26']='ux26';
+PROMO_SHORT['6694']='unlock-unit-x27';PROMO['unlock-unit-x27']='ux27';
+PROMO_SHORT['6EWP']='unlock-unit-x28';PROMO['unlock-unit-x28']='ux28';
+PROMO_SHORT['R3KN']='unlock-unit-x29';PROMO['unlock-unit-x29']='ux29';
+PROMO_SHORT['ABQK']='unlock-unit-x30';PROMO['unlock-unit-x30']='ux30';
 function redeemP(){var i=$('#prc'),m=$('#pmsg');if(!i||!m)return;var c=i.value.trim().toUpperCase().replace(/[\s-]/g,''),h=Object.prototype.hasOwnProperty.call(PROMO_SHORT,c)?PROMO_SHORT[c]:null,used=ld('promo',[]);
  
  if(!PROMO[h]){m.textContent='❌ Código no válido.';return}
  if(used.indexOf(h)>=0){m.textContent='⚠️ Este código ya fue canjeado.';return}
+ if(h.startsWith('unlock-unit-')&&own.includes(PROMO[h].slice(1))){m.textContent='Ya tienes esta unidad.';return;}
  if(h==='prince-one-coin'){if(own.includes('x31')){m.textContent='Ya tienes al Príncipe.';return;}if(coins<1){m.textContent='Necesitas una moneda.';return;}coins--;sv('coins',coins);cur();}
  used.push(h);sv('promo',used);m.textContent='🎉 '+grantP(PROMO[h]);i.value=''}
 function wipeAll(){var keep={av:1,avs:1,nm:1,fid:1,fr:1,freg:1,unr:1,musicVol:1,musicMuted:1,promo:1},ks=[],i;try{for(i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(!keep[k])localStorage.removeItem(k)})}catch(e){}location.reload()}
