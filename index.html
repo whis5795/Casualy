@@ -312,12 +312,26 @@ html,body{height:100%;margin:0;overflow:hidden;background:#4faa2a;font-family:"B
 .pbr b{color:#7b2fd0;flex:none}
 .pbr.sub{margin:3px 0 3px 16px;padding:3px 8px;border-width:2px;font-size:12px}
 
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#avE{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden}
+.fa img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.inf img{width:1.3em;height:1.3em;border-radius:50%;object-fit:cover;vertical-align:middle}
+.avatar.big{width:96px;height:96px;font-size:52px;margin:0 auto;cursor:default}
+.atabs,.acats{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.atabs button,.acats button{flex:1;padding:6px 4px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.atabs button.on,.acats button.on{background:#ffd23f}
+.atabs~.grid{max-height:26vh}
+.asw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px}
+.asw button{aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);cursor:pointer}.asw button.on{outline:4px solid #1fb23a}
+.acw{display:grid;place-items:center}.acw canvas{width:220px;max-width:100%;aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);touch-action:none;cursor:grab;background:#fff}
+.crz{width:100%;margin:10px 0}.arow{display:flex;gap:8px;justify-content:center;margin:8px 0}.ahint{font-size:12px;opacity:.7;margin:4px 0}
+#modal .win{max-height:88vh;overflow:auto}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="top">
-    <div class="me"><button class="avatar" id="av" aria-label="Cambiar foto"><span id="avE">🐸</span><span class="lvl stroke">12</span></button><input id="nm" class="nm" value="RanaPro" maxlength="12" aria-label="Nombre"></div>
+    <div class="me"><button class="avatar" id="av" aria-label="Cambiar foto"><span id="avE">🐸</span></button><input id="nm" class="nm" value="RanaPro" maxlength="12" aria-label="Nombre"></div>
     <div class="res">
       <div class="cur"><span class="ic">🪙</span><span class="stroke" id="coins">0</span><button class="plus" aria-label="Más monedas">+</button></div>
       <div class="cur"><span class="ic">💎</span><span class="stroke" id="gems">0</span><button class="plus" aria-label="Más gemas">+</button></div>
@@ -371,7 +385,8 @@ var TR=[['a','Arquero','🏹',60,20],['g','Gigante','🧌',200,30],['m','Mímico
 var deck=['a','g','m','p','t'];
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-$('#avE').textContent=ld('av','🐸');$('#nm').value=ld('nm','RanaPro');deck=ld('deck',deck);
+var AVST=[['#ffe9a8','#ffb52e','#e0821a'],['#c8f7ff','#4cc9f0','#1b7fb5'],['#d9ffd0','#4cd964','#1c9a3a'],['#ffd0e8','#ff6fb1','#c4256f'],['#e6d6ff','#a06cff','#5b2fc4'],['#ffd9c0','#ff7b3a','#c24a10'],['#e8e8e8','#9aa5b1','#5a6572'],['#fff3a0','#ffd400','#c79a00']],AV,cr=null,avTab='e',avCat=0,dr=null;
+AV=ld('av','🐸');$('#avE').innerHTML=avH(AV);setSt(ld('avs',0));$('#nm').value=ld('nm','RanaPro');deck=ld('deck',deck);
 var RAR={a:'común',g:'común',m:'rara',p:'épica',t:'rara',n:'común',z:'épica'},NODROP={'mítica':1,'legendaria':1},RW={'común':5,'rara':3,'épica':1},own=ld('own',null);
 if(!own){own=['a','g','m'];sv('own',own)}
 deck=deck.filter(function(k){return own.indexOf(k)>=0});if(!deck.length){deck=own.slice(0,1)}
@@ -388,14 +403,63 @@ function midiHz(n){return 440*Math.pow(2,(n-69)/12)}
 function musicTick(){if(!musicCtx||musicCtx.state!=='running'||musicMuted||musicVol<=0)return;var t=musicCtx.currentTime+.025,i=musicStep%32,n=musicMelody[i];musicTone(midiHz(n),.19,'triangle',.10,t);if(i%2===0)musicTone(midiHz(n+12),.11,'sine',.035,t+.025);if(i%4===0){var b=musicBass[(i/2)%16|0];musicTone(midiHz(b),.42,'sawtooth',.055,t);musicTone(midiHz(b+7),.25,'triangle',.025,t+.04)}if(i%8===4)musicTone(midiHz(n-12),.15,'sine',.025,t+.03);musicStep++}
 function startMusic(){if(musicMuted||musicVol<=0)return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{if(!musicCtx)musicCtx=new AC();if(musicCtx.state==='suspended')musicCtx.resume();if(!musicTimer){musicTick();musicTimer=setInterval(musicTick,250)}musicStarted=true}catch(e){}}
 function updateMusic(){sv('musicVol',musicVol);sv('musicMuted',musicMuted);if(musicMuted||musicVol<=0){if(musicTimer){clearInterval(musicTimer);musicTimer=null}return}startMusic()}
-function settings(){show('Ajustes','<div class="inf" style="margin-bottom:10px"><b>🎵 Música de aventura</b><br><small>Melodía original, alegre y fantástica</small></div><div style="padding:8px 18px;color:var(--ink);text-align:left"><label for="musicVol" style="display:flex;justify-content:space-between;align-items:center;font-size:15px">Volumen <b id="musicPct">'+musicVol+'%</b></label><input id="musicVol" type="range" min="0" max="100" step="1" value="'+musicVol+'" style="width:100%;accent-color:#1fb23a;height:28px"><label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px"><input id="musicMute" type="checkbox" '+(musicMuted?'checked':'')+' style="width:22px;height:22px;accent-color:#1fb23a"> Silenciar música</label></div>','¡Vale!');}
+function settings(){show('Ajustes','<div class="inf" style="margin-bottom:10px"><b>🎵 Música de aventura</b><br><small>Melodía original, alegre y fantástica</small></div><div style="padding:8px 18px;color:var(--ink);text-align:left"><label for="musicVol" style="display:flex;justify-content:space-between;align-items:center;font-size:15px">Volumen <b id="musicPct">'+musicVol+'%</b></label><input id="musicVol" type="range" min="0" max="100" step="1" value="'+musicVol+'" style="width:100%;accent-color:#1fb23a;height:28px"><label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px"><input id="musicMute" type="checkbox" '+(musicMuted?'checked':'')+' style="width:22px;height:22px;accent-color:#1fb23a"> Silenciar música</label></div>'+'<div class="inf" style="margin:14px 0 6px"><b>🎁 Código promocional</b></div><div class="arow"><input id="prc" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Código de 10 dígitos" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:8px;border:3px solid var(--ink);border-radius:12px"><button class="use" data-pr="redeem">Canjear</button></div><p class="ahint" id="pmsg"></p><div class="inf" style="margin:10px 0 6px"><b>🗑️ Progreso</b></div><button class="use rm" data-pr="wipe1">Borrar progreso</button>','¡Vale!');}
+
+var PROMO={"5464045394562101":"g5","2917092526944962":"g50","3359231421187594":"c100","5090507241979943":"g20","6604226957459639":"g5","2762817326496487":"ut","271529197415460":"g30","6215533072460590":"uz","2956745908854711":"g10","5231786914727307":"c1000","6100876036814279":"g10","7079714669765075":"g5","2998390745919214":"c1000","6831610740670105":"c500","3573080855649549":"c500","5817611504532520":"c500","108132600261345":"c200","2474526562587812":"c300","64030408314428":"g20","7648112471345688":"g20","5591698583234897":"c200","7750480600205867":"c100","747236635936191":"c1000","2022380913429907":"c300","8997204412853096":"c500","4755260497542429":"g30","4563860858818285":"c1000","6249556266830384":"c2000","4440921473011232":"c200","6565383829507815":"c200","3579421990862919":"c2000","3122341142856961":"uz","4618191074024769":"uz","5835774562724371":"c300","5974207017659782":"c500","5861967772925470":"ut","199474058238849":"g10","24980842665470":"c300","5742305699030707":"g5","4660791047576902":"c1000","1922434859231178":"g20","6172997693554761":"g20","2984465063742345":"c200","2439333154402266":"g20","4528480379743705":"c300","2721750698840817":"g5","5137501527643146":"g5","3716211486227378":"un","6840622606498027":"up","659122585927184":"g20","8622564073910639":"c200","8311789995773879":"g10","5187236737648694":"c300","8451162074303952":"c100","310643772811036":"c1000","3158821352684227":"g10","7779911341548244":"c200","7066314807395786":"c300","8636972031968328":"c1000","5096276086298940":"g10","8665847114920047":"g30","86821064706762":"c200","5422482932151523":"g10","7651046798231317":"g30","1475555674017229":"g5","6179280104844638":"c500","4151211111770022":"c200","1424957521423253":"g5","7365302749810798":"c100","8413120843589285":"c500","8964873363570705":"c100","2082743461806049":"c2000","2920080096566318":"c100","8057178952036974":"c300","1952723227196525":"c200","4599105534692331":"c300","1369769113986685":"c100","3067936074130331":"c500","105730956833741":"up","1357890043679877":"g10","5772581919579000":"c1000","2122416978791825":"ug","6408021644975545":"c100","4233375424661321":"g50","5370909924326779":"g20","5159023479482027":"c100","7067713255802402":"g30","1249610831923973":"c200","1448151928705372":"g5","7397289740943836":"c100","6088433003055069":"c300","3862665804308604":"c100","6985661121767772":"c200","2781968623373431":"c2000","3193317019113364":"g5","1184340178476696":"c100","6628578514696961":"c2000","2031496207678937":"g10","115495130896762":"g10","6508419419874591":"up"};
+function h53(str,seed){seed=seed||0;var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function grantP(r){var k=r.charAt(0),v=r.slice(1),u;
+ if(k==='c'){coins+=+v;sv('coins',coins);cur();return '🪙 +'+v+' monedas'}
+ if(k==='g'){gems+=+v;sv('gems',gems);cur();return '💎 +'+v+' gemas'}
+ u=T(v);if(own.indexOf(v)>=0){gems+=20;sv('gems',gems);cur();return '💎 Ya tenías a '+u[1]+': +20 gemas'}
+ own.push(v);sv('own',own);if(deck.length<5&&deck.indexOf(v)<0){deck.push(v);sv('deck',deck)}try{dk()}catch(e){}return u[2]+' ¡Nueva unidad: '+u[1]+'!'}
+function redeemP(){var i=$('#prc'),m=$('#pmsg');if(!i||!m)return;var c=i.value.replace(/\D/g,''),h=String(h53('casualy-promo-'+c)),used=ld('promo',[]);
+ if(c.length!==10){m.textContent='❌ El código debe tener 10 dígitos.';return}
+ if(!PROMO[h]){m.textContent='❌ Código no válido.';return}
+ if(used.indexOf(h)>=0){m.textContent='⚠️ Este código ya fue canjeado.';return}
+ used.push(h);sv('promo',used);m.textContent='🎉 '+grantP(PROMO[h]);i.value=''}
+function wipeAll(){var keep={av:1,avs:1,nm:1,fid:1,fr:1,freg:1,unr:1,musicVol:1,musicMuted:1,promo:1},ks=[],i;try{for(i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(!keep[k])localStorage.removeItem(k)})}catch(e){}location.reload()}
+$('#mp').addEventListener('click',function(e){var b=e.target.closest('[data-pr]');if(!b)return;var k=b.dataset.pr;
+ if(k==='redeem')redeemP();
+ else if(k==='wipe1')show('⚠️ ¿Borrar progreso?','<div class="inf">Perderás monedas, gemas, unidades, mazo y cajas. Tu perfil, amigos y códigos ya canjeados se conservan.<br><b>No se puede deshacer.</b></div><div class="arow"><button class="use rm" data-pr="wipe2">Sí, borrar todo</button><button class="use" data-pr="back">Cancelar</button></div>','Cancelar');
+ else if(k==='wipe2')wipeAll();
+ else if(k==='back')settings()});
+$('#mp').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='prc')redeemP()});
 $('#mp').addEventListener('input',function(e){if(e.target.id==='musicVol'){musicVol=+e.target.value;$('#musicPct').textContent=musicVol+'%';updateMusic()}});
 $('#mp').addEventListener('change',function(e){if(e.target.id==='musicMute'){musicMuted=e.target.checked;updateMusic()}});
 ['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(!musicStarted&&!musicMuted&&musicVol>0)startMusic()},{once:true,passive:true})});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&musicCtx&&musicCtx.state==='running')musicCtx.suspend();else if(!document.hidden&&!musicMuted&&musicVol>0&&musicCtx)musicCtx.resume()});
 $('#mx').onclick=function(){if(mxAct){var f=mxAct;mxAct=null;f();return}closeM()};
 $('#modal').onclick=function(e){if(e.target.id==='modal')closeM()};
-function pick(){show('Elige tu foto','<div class="grid">'+EM.map(function(e){return '<button data-e="'+e+'" class="'+(e===$('#avE').textContent?'on':'')+'">'+e+'</button>'}).join('')+'</div>')}
+function isImg(a){return typeof a==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{20,30000}$/.test(a)}
+function avH(a){return isImg(a)?'<img alt="" src="'+a+'">':esc(String(a==null?'':a).slice(0,8))}
+function setAv(v,q){AV=v;sv('av',v);$('#avE').innerHTML=avH(v);if(!q)fup()}
+function setSt(i){var c=AVST[i]||AVST[0];sv('avs',i);$('#av').style.background='radial-gradient(circle at 35% 30%,'+c[0]+','+c[1]+' 60%,'+c[2]+')'}
+function updPv(){var p=$('#apv');if(p){p.innerHTML=avH(AV);p.style.background=$('#av').style.background}[].forEach.call(document.querySelectorAll('.grid button'),function(b){b.className=b.dataset.e===AV?'on':''})}
+function crDraw(c,S){var i=cr.img,k=S/220,b=Math.max(220/i.width,220/i.height)*cr.z,w=i.width*b,h=i.height*b,mx=(w-220)/2,my=(h-220)/2;cr.x=Math.max(-mx,Math.min(mx,cr.x));cr.y=Math.max(-my,Math.min(my,cr.y));var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(i,(110+cr.x-w/2)*k,(110+cr.y-h/2)*k,w*k,h*k)}
+function pk(){var h='<div class="apvw"><div class="avatar big" id="apv" style="background:'+$('#av').style.background+'">'+avH(AV)+'</div></div><div class="atabs">'+[['e','😀 Emoji'],['f','📷 Foto'],['s','🎨 Color']].map(function(t){return '<button data-at="'+t[0]+'" class="'+(avTab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
+ if(avTab==='e'){var ix=['🍎','⚽','🌈'].map(function(e){return EM.indexOf(e)}),cs=[['🐶',0,ix[0]],['🍎',ix[0],ix[1]],['⚽',ix[1],ix[2]],['✨',ix[2],EM.length]];
+  h+='<div class="acats">'+cs.map(function(c,i){return '<button data-ac="'+i+'" class="'+(avCat===i?'on':'')+'">'+c[0]+'</button>'}).join('')+'</div><div class="grid">'+EM.slice(cs[avCat][1],cs[avCat][2]).map(function(e){return '<button data-e="'+e+'" class="'+(e===AV?'on':'')+'">'+e+'</button>'}).join('')+'</div>'}
+ else if(avTab==='s'){h+='<div class="asw">'+AVST.map(function(c,i){return '<button data-st="'+i+'" style="background:radial-gradient(circle at 35% 30%,'+c[0]+','+c[1]+' 60%,'+c[2]+')" class="'+(i===ld('avs',0)?'on':'')+'"></button>'}).join('')+'</div>'}
+ else if(cr){h+='<div class="acw"><canvas id="crc" width="220" height="220"></canvas></div><input type="range" id="crz" min="1" max="3" step="0.01" value="'+cr.z+'" class="crz"><div class="arow"><button class="use" data-ac2="usef">✔ Usar foto</button><button class="use rm" data-ac2="canc">Cancelar</button></div><p class="ahint">Arrastra para encuadrar · desliza para acercar</p>'}
+ else{h+='<div class="arow"><button class="use" data-ac2="cam">📷 Hacer foto</button><button class="use" data-ac2="gal">🖼️ Galería</button></div>'+(isImg(AV)?'<div class="arow"><button class="use rm" data-ac2="del">🗑️ Quitar foto</button></div>':'')+'<p class="ahint">Se recorta en círculo y tus amigos la verán.</p>'}
+ show('Tu foto de perfil',h,'¡Listo!');if(avTab==='f'&&cr)crDraw($('#crc'),220)}
+function pick(){avTab=isImg(AV)?'f':'e';cr=null;pk()}
+(function(){var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';document.body.appendChild(fi);
+fi.onchange=function(){var f=fi.files&&fi.files[0];fi.value='';if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){URL.revokeObjectURL(u);cr={img:im,z:1,x:0,y:0};avTab='f';pk()};im.onerror=function(){URL.revokeObjectURL(u);toast('No se pudo abrir la imagen')};im.src=u};
+var m=$('#mp');
+m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+ if(d.at){avTab=d.at;cr=null;pk()}
+ else if(d.ac!=null){avCat=+d.ac;pk()}
+ else if(d.st!=null){setSt(+d.st);pk()}
+ else if(d.ac2){var k=d.ac2;
+  if(k==='cam'||k==='gal'){if(k==='cam')fi.setAttribute('capture','user');else fi.removeAttribute('capture');fi.click()}
+  else if(k==='canc'){cr=null;pk()}
+  else if(k==='del'){setAv('🐸');avTab='e';pk()}
+  else if(k==='usef'){var o=document.createElement('canvas');o.width=o.height=96;crDraw(o,96);setAv(o.toDataURL('image/jpeg',.82));cr=null;pk()}}});
+m.addEventListener('pointerdown',function(e){if(e.target.id==='crc'&&cr){dr={x:e.clientX,y:e.clientY,cx:cr.x,cy:cr.y,k:220/e.target.getBoundingClientRect().width};e.target.setPointerCapture(e.pointerId)}});
+m.addEventListener('pointermove',function(e){if(!dr||!cr)return;cr.x=dr.cx+(e.clientX-dr.x)*dr.k;cr.y=dr.cy+(e.clientY-dr.y)*dr.k;crDraw($('#crc'),220)});
+['pointerup','pointercancel'].forEach(function(t){m.addEventListener(t,function(){dr=null})});
+m.addEventListener('input',function(e){if(e.target.id==='crz'&&cr){cr.z=+e.target.value;crDraw($('#crc'),220)}})})();
 var CO={a:3,g:2,m:5,p:4,t:3,n:1,z:4},CL={a:'#3d8bea',g:'#d98a2b',m:'#9b59d0',p:'#e3b93c',t:'#8a5a32',n:'#d6453d',z:'#6f9a3c'},sel=null;
 function T(k){return TR.filter(function(t){return t[0]===k})[0]}
 function cd(t,cls){return '<button class="cd '+cls+'" data-c="'+t[0]+'" style="--c:'+CL[t[0]]+'"><i class="co">'+CO[t[0]]+'</i><span class="ce">'+t[2]+'</span><b>'+t[1]+'</b></button>'}
@@ -493,7 +557,7 @@ lis('click',function(e){var b=e.target.closest('[data-i]');if(b)openInfo(b.datas
 lis('click',function(e){
  var fb=e.target.closest('[data-f]');if(fb){flt=fb.dataset.f;dk();return}
  var sb=e.target.closest('[data-s]');if(sb){srt=sb.dataset.s;dk();return}
- var g=e.target.closest('[data-e]');if(g){$('#avE').textContent=g.dataset.e;sv('av',g.dataset.e);fup();$('#modal').classList.remove('show');return}
+ var g=e.target.closest('[data-e]');if(g){setAv(g.dataset.e);updPv();return}
  var c=e.target.closest('[data-c]');if(c&&!e.target.closest('[data-i]')){sel=c.dataset.c;dk();return}
  if(e.target.closest('[data-act]')&&sel){var x=deck.indexOf(sel);if(x>=0){if(deck.length>1)deck.splice(x,1)}else if(deck.length<5)deck.push(sel);sv('deck',deck);dk()}});
 $('#av').onclick=pick;
@@ -591,7 +655,7 @@ function newCode(){var c='',i;for(i=0;i<6;i++)c+=CHR.charAt(Math.floor(Math.rand
 if(!ME){ME=newCode();sv('fid',ME)}
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function myN(){return($('#nm').value||'Jugador').slice(0,12)}
-function myA(){return $('#avE').textContent}
+function myA(){return AV}
 function getF(c){return fr.filter(function(f){return f.c===c})[0]}
 function nameOf(c){var f=getF(c);return f?f.n:'Amigo'}
 function fup(){if(FB&&ME)FB.ref('codes/'+ME).update({n:myN(),a:myA()})}
@@ -616,13 +680,13 @@ function onIn(d){
   if(now()-d.ts>60000)return;
   if($('#gf')||sch||chs||inc){FB.ref('matches/'+d.mid+'/dec').set(true);return}
   inc={mid:d.mid,f:d.f};var me=inc;
-  show('⚔️ ¡Reto!','<div class="inf">'+esc(d.a)+' <b>'+esc(d.n)+'</b> te reta a una pelea</div><button class="use rm" data-fa="decl">Rechazar</button>','Aceptar');
+  show('⚔️ ¡Reto!','<div class="inf">'+avH(d.a)+' <b>'+esc(d.n)+'</b> te reta a una pelea</div><button class="use rm" data-fa="decl">Rechazar</button>','Aceptar');
   mxAct=acceptInc;onClose=declineInc}}
 function acceptInc(){var c=inc;if(!c)return;inc=null;onClose=null;$('#modal').classList.remove('show');
  FB.ref('matches/'+c.mid).once('value').then(function(sn){var m=sn.val();if(!m||m.guest)return toast('El reto ya no está disponible');FB.ref('matches/'+c.mid+'/guest').set(uid);begin(c.mid,'guest',m.seed)})}
 function declineInc(){var c=inc;if(!c)return;inc=null;onClose=null;$('#modal').classList.remove('show');FB.ref('matches/'+c.mid+'/dec').set(true)}
 function row(f){var o=onl[f.c],u=unr[f.c]||0;
- return '<div class="fr" data-r="'+f.c+'"><span class="fa">'+esc(f.a)+'<i class="od'+(o?' on':'')+'"></i></span><span class="fn"><b>'+esc(f.n)+'</b><small>'+(o?'🟢 En línea':'Desconectado')+'</small></span>'
+ return '<div class="fr" data-r="'+f.c+'"><span class="fa">'+avH(f.a)+'<i class="od'+(o?' on':'')+'"></i></span><span class="fn"><b>'+esc(f.n)+'</b><small>'+(o?'🟢 En línea':'Desconectado')+'</small></span>'
  +'<button class="round'+(o?'':' off')+'" data-fa="ch" data-f="'+f.c+'" aria-label="Retar">⚔️</button>'
  +'<button class="round" data-fa="msg" data-f="'+f.c+'" aria-label="Mensajes">💬'+(u?'<i class="ub">'+u+'</i>':'')+'</button>'
  +'<button class="round" data-fa="del" data-f="'+f.c+'" aria-label="Eliminar">🗑️</button></div>'}
